@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Contador con Alarma</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background-color: #f4f4f4;
+    }
+    #timer {
+      font-size: 48px;
+      margin: 20px 0;
+      color: #333;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    input {
+      padding: 8px;
+      font-size: 16px;
+      margin: 5px;
+      width: 100px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>⏳ Contador con Alarma</h1>
+
+  <label for="minutesInput">Minutos:</label><br>
+  <input type="number" id="minutesInput" min="1" value="30"><br>
+
+  <div id="timer">00:00</div>
+
+  <button id="startBtn">Iniciar</button>
+  <button id="pauseBtn">Pausar</button>
+  <button id="stopBtn">Detener</button>
+
+  <!-- Sonido fuerte tipo campana -->
+  <audio id="alertSound" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" preload="auto"></audio>
+
+  <script>
+    let timeLeft = 0;
+    let countdown = null;
+    let isPaused = false;
+
+    const timerElement = document.getElementById("timer");
+    const alertSound = document.getElementById("alertSound");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const minutesInput = document.getElementById("minutesInput");
+
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      timerElement.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (countdown) return;
+
+      if (!isPaused) {
+        const minutes = parseInt(minutesInput.value);
+        if (isNaN(minutes) || minutes <= 0) {
+          alert("⚠️ Ingresá un tiempo válido.");
+          return;
+        }
+        timeLeft = minutes * 60;
+      }
+
+      countdown = setInterval(() => {
+        if (timeLeft <= 0) {
+          clearInterval(countdown);
+          countdown = null;
+          isPaused = false;
+          updateDisplay();
+          alertSound.play(); // 🔊 Reproduce sonido al finalizar
+        } else {
+          timeLeft--;
+          updateDisplay();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (countdown) {
+        clearInterval(countdown);
+        countdown = null;
+        isPaused = true;
+      }
+    }
+
+    function stopTimer() {
+      clearInterval(countdown);
+      countdown = null;
+      isPaused = false;
+      timeLeft = 0;
+      updateDisplay();
+    }
+
+    startBtn.addEventListener("click", startTimer);
+    pauseBtn.addEventListener("click", pauseTimer);
+    stopBtn.addEventListener("click", stopTimer);
+
+    updateDisplay();
+  </script>
+
+</body>
+</html>
